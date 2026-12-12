@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم المحمية | متجر النخبة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+    <div class="admin-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-brand">💎 لوحة الإدارة</div>
+            <nav class="sidebar-nav">
+                <button type="button" class="tab-btn active" data-tab="tab-dashboard">📊 الإحصائيات العامة</button>
+                <button type="button" class="tab-btn" data-tab="tab-orders">📦 إدارة الطلبات</button>
+                <button type="button" class="tab-btn" data-tab="tab-products">📿 المجموعات والمنتجات</button>
+                <button type="button" class="tab-btn" data-tab="tab-reviews">⭐ إدارة التقييمات</button>
+                <button type="button" class="tab-btn" data-tab="tab-blacklist">🚫 القائمة السوداء</button>
+            </nav>
+        </aside>
+
+        <main class="main-body">
+            <header class="admin-header">
+                <div>
+                    <h2 style="color:var(--accent-gold); font-size:1.3rem;">مرحباً بك في لوحة الإدارة العليا</h2>
+                    <p style="color:var(--text-secondary); font-size:0.88rem;">إدارة العمليات والمنتجات والطلبات بمرونة تامة</p>
+                </div>
+
+                <div style="display:flex; gap:12px; align-items:center;">
+                    <a href="/" class="btn-back-store">🏠 العودة للمتجر الرئيسي</a>
+                    <a href="/logout" style="color:var(--danger-color); text-decoration:none; font-weight:bold; font-size:0.9rem;">خروج 🚪</a>
+                </div>
+            </header>
+
+            <!-- تبويب الإحصائيات -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-title">إجمالي المبيعات الشاحنة</div>
+                        <div class="stat-value" id="stat-sales">$0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">الطلبات النشطة (انتظار)</div>
+                        <div class="stat-value" id="stat-orders">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">عدد المنتجات الحالية</div>
+                        <div class="stat-value" id="stat-products">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">الأرقام المحظورة</div>
+                        <div class="stat-value" id="stat-blacklist">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- تبويب إدارة الطلبات -->
+            <section id="tab-orders" class="tab-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+                    <h3 style="color:var(--accent-gold);">سجل الطلبات الشامل</h3>
+                    <button type="button" class="action-btn-sm delete" style="padding:8px 16px; font-size:0.85rem;" onclick="clearAllOrders()">🔥 تصفير الطلبات (حذف الكل)</button>
+                </div>
+
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>اسم العميل / الهاتف</th>
+                                <th>القطع المطلوبة</th>
+                                <th>المبلغ الإجمالي</th>
+                                <th>حالة الطلب</th>
+                                <th>مراسلة</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-tbody">
+                            <tr><td colspan="7" style="color:var(--text-secondary);">جاري جلب الطلبات...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- تبويب المجموعات والمنتجات -->
+            <section id="tab-products" class="tab-content">
+                <!-- قسم المجموعات -->
+                <div class="full-width-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                        <h3 style="color:var(--accent-gold); font-size:1.1rem;">إدارة المجموعات والأقسام</h3>
+                        <button type="button" class="btn-buy" style="padding:6px 14px; font-size:0.85rem;" onclick="openAdminModal('add-category-modal')">➕ إضافة مجموعة جديدة</button>
+                    </div>
+                    <div id="admin-categories-list" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:12px;">
+                        <!-- جلب المجموعات عبر JS -->
+                    </div>
+                </div>
+
+                <!-- قسم المنتجات -->
+                <div class="full-width-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                        <h3 style="color:var(--accent-gold); font-size:1.1rem;">إدارة قائمة المنتجات</h3>
+                        <button type="button" class="btn-buy" style="padding:6px 14px; font-size:0.85rem;" onclick="openAdminModal('add-product-modal')">➕ إضافة منتج جديد</button>
+                    </div>
+                    <div id="admin-products-list">
+                        <!-- جلب المنتجات عبر JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- تبويب التقييمات -->
+            <section id="tab-reviews" class="tab-content">
+                <h3 style="color:var(--accent-gold); margin-bottom:1rem;">مراجعة تقييمات العملاء</h3>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>العميل</th>
+                                <th>المنتج</th>
+                                <th>التقييم</th>
+                                <th>التعليق</th>
+                                <th>الإجراء والاعتماد</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-reviews-tbody">
+                            <tr><td colspan="5" style="color:var(--text-secondary);">جاري جلب التقييمات...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- تبويب القائمة السوداء -->
+            <section id="tab-blacklist" class="tab-content">
+                <div class="full-width-box">
+                    <h3 style="color:var(--accent-gold); margin-bottom:1rem;">إضافة رقم جديد للقائمة السوداء</h3>
+                    <form id="add-bl-form" onsubmit="submitAddBlacklist(event)" style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:12px; align-items:end;">
+                        <div>
+                            <label class="form-label">اسم العميل (اختياري)</label>
+                            <input type="text" id="bl-name" class="form-input" placeholder="اسم العميل">
+                        </div>
+                        <div>
+                            <label class="form-label">رقم الهاتف *</label>
+                            <input type="tel" id="bl-phone" class="form-input" required placeholder="0501234567">
+                        </div>
+                        <div>
+                            <label class="form-label">سبب الحظر</label>
+                            <input type="text" id="bl-reason" class="form-input" placeholder="مثال: عدم استلام / طلب وهمي">
+                        </div>
+                        <button type="submit" class="action-btn-sm delete" style="padding:10px 18px; font-size:0.9rem;">🚫 حظر الرقم</button>
+                    </form>
+                </div>
+
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>اسم العميل</th>
+                                <th>رقم الهاتف المحظور</th>
+                                <th>سبب الحظر</th>
+                                <th>إلغاء الحظر</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-blacklist-tbody">
+                            <tr><td colspan="4" style="color:var(--text-secondary);">جاري تحميل الأرقام...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals الإدارة -->
+
+    <!-- نافذة إضافة مجموعة -->
+    <div class="modal-overlay" id="add-category-modal">
+        <div class="modal-card" style="max-width:450px;">
+            <button type="button" class="modal-close-btn" onclick="closeAdminModal('add-category-modal')">✕</button>
+            <h3 class="modal-title">إضافة مجموعة جديدة</h3>
+            <form onsubmit="submitCategoryForm(event, false)">
+                <div class="form-group">
+                    <label class="form-label">اسم المجموعة *</label>
+                    <input type="text" name="name" class="form-input" required placeholder="مثال: مسابيح عقيق">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">رفع صورة من الجهاز:</label>
+                    <input type="file" name="image_file" class="form-input" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">أو وضع رابط صورة مباشر (URL):</label>
+                    <input type="url" name="image_url" class="form-input" placeholder="https://...">
+                </div>
+                <button type="submit" class="btn-buy" style="width:100%; padding:10px;">حفظ المجموعة</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل مجموعة -->
+    <div class="modal-overlay" id="edit-category-modal">
+        <div class="modal-card" style="max-width:450px;">
+            <button type="button" class="modal-close-btn" onclick="closeAdminModal('edit-category-modal')">✕</button>
+            <h3 class="modal-title">تعديل المجموعة</h3>
+            <form onsubmit="submitCategoryForm(event, true)">
+                <input type="hidden" name="id" id="edit-cat-id">
+                <div class="form-group">
+                    <label class="form-label">اسم المجموعة *</label>
+                    <input type="text" name="name" id="edit-cat-name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">رفع صورة جديدة من الجهاز:</label>
+                    <input type="file" name="image_file" class="form-input" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">أو تعديل رابط الصورة المباشر:</label>
+                    <input type="url" name="image_url" id="edit-cat-image-url" class="form-input">
+                </div>
+                <button type="submit" class="btn-buy" style="width:100%; padding:10px;">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة منتج -->
+    <div class="modal-overlay" id="add-product-modal">
+        <div class="modal-card" style="max-width:620px;">
+            <button type="button" class="modal-close-btn" onclick="closeAdminModal('add-product-modal')">✕</button>
+            <h3 class="modal-title">إضافة منتج جديد</h3>
+            <form onsubmit="submitProductForm(event, false)">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">عنوان المنتج *</label>
+                        <input type="text" name="title" class="form-input" required placeholder="عنوان المنتج">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المجموعة / القسم *</label>
+                        <select name="category_id" id="prod-category-select" class="form-select" required></select>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">السعر ($) *</label>
+                        <input type="number" step="0.01" name="price" class="form-input" required placeholder="120.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المخزون المتاح *</label>
+                        <input type="number" name="stock" class="form-input" value="10" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الوصف والتفاصيل:</label>
+                    <textarea name="description" class="form-textarea" rows="2" placeholder="وصف المنتج والخامة..."></textarea>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">رفع صورة من الجهاز:</label>
+                        <input type="file" name="image_file" class="form-input" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">أو رابط صورة مباشر:</label>
+                        <input type="url" name="main_image_url" class="form-input" placeholder="https://...">
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">مقاسات الخرز (إن وجدت):</label>
+                        <input type="text" name="bead_sizes" class="form-input" placeholder="مثال: 8mm, 10mm, 12mm">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">مقاسات الخواتم (إن وجدت):</label>
+                        <input type="text" name="ring_sizes" class="form-input" placeholder="مثال: 18, 19, 20, 21">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><input type="checkbox" name="is_unique" value="1"> قطعة فريدة حصرية (علامة تاج ملكي)</label>
+                </div>
+
+                <hr style="border-color:var(--border-color); margin:15px 0;">
+                <h4 style="color:var(--accent-gold); margin-bottom:8px;">إضافة لون/خامة أصلية أولى:</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">اسم اللون/الخامة:</label>
+                        <input type="text" name="variant_color_name" class="form-input" placeholder="مثال: عسلي ملكي">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">درجة اللون (Hex):</label>
+                        <input type="color" name="variant_color_code" value="#d4af37" class="form-input" style="height:42px;">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-buy" style="width:100%; padding:11px; margin-top:10px;">حفظ ونشر المنتج 🚀</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل منتج -->
+    <div class="modal-overlay" id="edit-product-modal">
+        <div class="modal-card" style="max-width:550px;">
+            <button type="button" class="modal-close-btn" onclick="closeAdminModal('edit-product-modal')">✕</button>
+            <h3 class="modal-title">تعديل المنتج</h3>
+            <form onsubmit="submitProductForm(event, true)">
+                <input type="hidden" name="id" id="edit-prod-id">
+                <div class="form-group">
+                    <label class="form-label">عنوان المنتج *</label>
+                    <input type="text" name="title" id="edit-prod-title" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">المجموعة / القسم *</label>
+                    <select name="category_id" id="edit-prod-category" class="form-select" required></select>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">السعر ($) *</label>
+                        <input type="number" step="0.01" name="price" id="edit-prod-price" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المخزون *</label>
+                        <input type="number" name="stock" id="edit-prod-stock" class="form-input" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الوصف:</label>
+                    <textarea name="description" id="edit-prod-desc" class="form-textarea" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">رفع صورة جديدة من الجهاز:</label>
+                    <input type="file" name="image_file" class="form-input" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">أو تعديل رابط الصورة المباشر:</label>
+                    <input type="url" name="main_image_url" id="edit-prod-image-url" class="form-input">
+                </div>
+                <button type="submit" class="btn-buy" style="width:100%; padding:10px;">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة لون/خامة لمنتج -->
+    <div class="modal-overlay" id="add-variant-modal">
+        <div class="modal-card" style="max-width:450px;">
+            <button type="button" class="modal-close-btn" onclick="closeAdminModal('add-variant-modal')">✕</button>
+            <h3 class="modal-title">إضافة لون/خامة جديدة للمنتج</h3>
+            <form onsubmit="submitVariantForm(event)">
+                <input type="hidden" name="product_id" id="var-prod-id">
+                <div class="form-group">
+                    <label class="form-label">اسم اللون/الخامة *</label>
+                    <input type="text" name="color_name" class="form-input" required placeholder="مثال: أحمر كبدي">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الرمز الملون (Color Code):</label>
+                    <input type="color" name="color_code" value="#d4af37" class="form-input" style="height:42px;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">المخزون المتاح للون:</label>
+                    <input type="number" name="stock" class="form-input" value="10">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">رفع صورة لهذا اللون من الجهاز:</label>
+                    <input type="file" name="image_file" class="form-input" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">أو رابط صورة مباشر لهذا اللون:</label>
+                    <input type="url" name="image_url" class="form-input" placeholder="https://...">
+                </div>
+                <button type="submit" class="btn-buy" style="width:100%; padding:10px;">حفظ اللون</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>
